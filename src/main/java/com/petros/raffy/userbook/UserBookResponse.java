@@ -24,6 +24,7 @@ public class UserBookResponse {
     private LocalDate startedAt;
     private LocalDate finishedAt;
     private Integer rating;
+    private Boolean isBackfilled;
     private Integer pagesRead;
 
     // only populated for READING books.

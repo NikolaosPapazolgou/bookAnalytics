@@ -18,6 +18,8 @@ server.error.include-message=always
 raffy.jwt.secret=
 raffy.jwt.expiration-ms=86400000
 
+# Google Books API key for /discover search proxy.
+# Leave blank to use unauthenticated requests.
 raffy.google-books.api-key=
 
 logging.level.org.hibernate.tool.schema.internal.ExceptionHandlerLoggedImpl=ERROR

@@ -39,10 +39,19 @@ public class UserBookService {
             throw new IllegalArgumentException("Book already in your library");
         }
 
+        ReadingStatus status = request.getStatus() != null
+                ? request.getStatus()
+                : ReadingStatus.WANT_TO_READ;
+        validateAddBookRequest(request, status);
+
         UserBook userBook = UserBook.builder()
                 .user(user)
                 .book(book)
-                .status(ReadingStatus.WANT_TO_READ)
+                .status(status)
+                .startedAt(status == ReadingStatus.READING ? LocalDate.now() : null)
+                .finishedAt(resolveFinishedAt(request, status))
+                .rating(request.getRating())
+                .isBackfilled(isBackfilled(request, status))
                 .build();
 
         return toResponse(userBookRepository.save(userBook), 0, List.of());
@@ -155,10 +164,41 @@ public class UserBookService {
                 .startedAt(userBook.getStartedAt())
                 .finishedAt(userBook.getFinishedAt())
                 .rating(userBook.getRating())
+                .isBackfilled(Boolean.TRUE.equals(userBook.getIsBackfilled()))
                 .pagesRead(pagesRead)
                 .bookPace(bookPace)
                 .predictedFinishDate(predictedFinishDate)
                 .build();
+    }
+
+    private void validateAddBookRequest(AddBookRequest request, ReadingStatus status) {
+        if (request.getFinishedAt() != null && status != ReadingStatus.FINISHED) {
+            throw new IllegalArgumentException("Finished date can only be set for finished books");
+        }
+
+        if (request.getRating() != null) {
+            if (status != ReadingStatus.FINISHED) {
+                throw new IllegalArgumentException("You can only rate finished books");
+            }
+            if (request.getRating() < 1 || request.getRating() > 10) {
+                throw new IllegalArgumentException("Rating must be between 1 and 10");
+            }
+        }
+
+        if (Boolean.TRUE.equals(request.getIsBackfilled()) && status != ReadingStatus.FINISHED) {
+            throw new IllegalArgumentException("Only finished books can be backfilled");
+        }
+    }
+
+    private LocalDate resolveFinishedAt(AddBookRequest request, ReadingStatus status) {
+        if (status != ReadingStatus.FINISHED) {
+            return null;
+        }
+        return request.getFinishedAt() != null ? request.getFinishedAt() : LocalDate.now();
+    }
+
+    private Boolean isBackfilled(AddBookRequest request, ReadingStatus status) {
+        return Boolean.TRUE.equals(request.getIsBackfilled()) || status == ReadingStatus.FINISHED;
     }
 
     private Book getOrCreateBook(AddBookRequest request) {

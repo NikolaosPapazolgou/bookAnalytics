@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +21,21 @@ public class BookSearchService {
     private final ObjectMapper objectMapper;
 
     // the API key is kept server-side, no frontend exposition
-    @Value("${raffy.google-books.api-key}")
+    @Value("${raffy.google-books.api-key:}")
     private String apiKey;
 
     public List<BookSearchResult> search(String query) {
+        var uri = UriComponentsBuilder
+                .fromUriString("https://www.googleapis.com/books/v1/volumes")
+                .queryParam("q", query)
+                .queryParam("maxResults", 10);
+
+        if (!apiKey.isBlank()) {
+            uri.queryParam("key", apiKey);
+        }
+
         String response = restClient.get()
-                .uri("https://www.googleapis.com/books/v1/volumes?q={query}&maxResults=10&key={key}",
-                        query, apiKey)
+                .uri(uri.build().toUri())
                 .retrieve()
                 .body(String.class);
 

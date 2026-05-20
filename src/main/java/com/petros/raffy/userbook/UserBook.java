@@ -58,4 +58,6 @@ public class UserBook {
     @Column(name = "rating")
     private Integer rating;
 
+    private Boolean isBackfilled;
+
 }

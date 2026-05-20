@@ -104,6 +104,11 @@ Alternatively, browse the [published documentation](https://documenter.getpostma
     cp src/main/resources/application.properties.example src/main/resources/application.properties
     ```
 
+    Then set a Google Books API key if you have one:
+    ```properties
+    raffy.google-books.api-key=YOUR_GOOGLE_BOOKS_API_KEY
+    ```
+
 3. Create the database:
     ```sql
     CREATE DATABASE raffy;

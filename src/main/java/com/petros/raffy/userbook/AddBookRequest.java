@@ -5,6 +5,8 @@ package com.petros.raffy.userbook;
 
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public class AddBookRequest {
     private String googleBooksId;
@@ -13,4 +15,8 @@ public class AddBookRequest {
     private String coverUrl;
     private Integer pageCount;
     private String genre;
+    private ReadingStatus status;
+    private LocalDate finishedAt;
+    private Integer rating;
+    private Boolean isBackfilled;
 }
